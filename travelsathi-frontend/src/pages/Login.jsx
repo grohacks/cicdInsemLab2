@@ -32,7 +32,7 @@ export default function Login() {
     }
 
     try {
-      const response = await axios.post('http://localhost:9000/api/user/login', {
+      const response = await axios.post('/api/user/login', {
         email,
         password,
         role: selectedRole,

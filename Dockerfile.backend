@@ -1,0 +1,30 @@
+# Stage 1: Build with Maven and Java 17
+FROM maven:3.9.6-eclipse-temurin-17 AS build
+
+WORKDIR /app
+
+# Copy the pom.xml file
+COPY TravelSathi/pom.xml .
+
+# Download dependencies
+RUN mvn dependency:go-offline -B
+
+# Copy the rest of the backend code
+COPY TravelSathi/. .
+
+# Build the application
+RUN mvn clean package -DskipTests
+
+# Stage 2: Runtime with OpenJDK 17
+FROM eclipse-temurin:17-jre-alpine
+
+WORKDIR /app
+
+# Copy the built JAR file from the build stage
+COPY --from=build /app/target/*.jar app.jar
+
+# Expose port
+EXPOSE 9000
+
+# Run the application
+ENTRYPOINT ["java", "-jar", "app.jar"]
